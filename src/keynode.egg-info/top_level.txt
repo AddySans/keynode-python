@@ -1,2 +1,0 @@
-keynode
-keynode_cli
