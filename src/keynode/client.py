@@ -8,6 +8,10 @@ from .resources.runs import RunsResource
 from .resources.datasets import DatasetsResource
 from .resources.sources import SourcesResource
 from .resources.secrets import SecretsResource
+from .resources.backups import BackupsResource
+from .resources.gpu_catalog import GpuCatalogResource
+from .resources.api_keys import ApiKeysResource
+from .resources.me import MeResource
 
 class KeyNodeClient:
     def __init__(
@@ -31,6 +35,10 @@ class KeyNodeClient:
         self.datasets = DatasetsResource(self)
         self.sources = SourcesResource(self)
         self.secrets = SecretsResource(self)
+        self.backups = BackupsResource(self)
+        self.gpu = GpuCatalogResource(self)
+        self.api_keys = ApiKeysResource(self)
+        self.me = MeResource(self)
 
     @classmethod
     def from_env(cls) -> "KeyNodeClient":

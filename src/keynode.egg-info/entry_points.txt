@@ -1,0 +1,2 @@
+[console_scripts]
+keynode = keynode_cli.main:app

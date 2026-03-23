@@ -1,6 +1,10 @@
 from __future__ import annotations
 from typing import Any
 from pathlib import Path
+import time
+
+
+TERMINAL_STATUSES = {"completed", "failed", "cancelled", "error"}
 
 
 class RunsResource:
@@ -54,4 +58,39 @@ class RunsResource:
             output_path=output_path,
             params={"base": base},
         )
-        return path   
+        return path
+
+    def metrics(
+        self,
+        run_id: int,
+        step_s: int = 5,
+    ) -> dict[str, Any]:
+        """
+        Returns CPU, memory, GPU utilization, VRAM, power and temperature
+        time-series for the run. Useful for debugging and cost analysis.
+        """
+        return self._client.get(f"/runs/{run_id}/metrics", params={"step_s": step_s})
+
+    def wait(
+        self,
+        run_id: int,
+        poll_interval: float = 5.0,
+        timeout: float | None = None,
+    ) -> dict[str, Any]:
+        """
+        Polls the run until it reaches a terminal state (completed, failed, cancelled).
+        Returns the final run dict.
+
+        Raises TimeoutError if timeout (seconds) is exceeded.
+        """
+        start = time.monotonic()
+        while True:
+            run = self.get(run_id)
+            status = run.get("status", "")
+            if status in TERMINAL_STATUSES:
+                return run
+            if timeout is not None and (time.monotonic() - start) >= timeout:
+                raise TimeoutError(
+                    f"Run {run_id} did not finish within {timeout}s (current status: {status})"
+                )
+            time.sleep(poll_interval)
