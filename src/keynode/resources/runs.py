@@ -60,6 +60,38 @@ class RunsResource:
         )
         return path
 
+    def logs(self, run_id: int, tail: int = 200) -> dict[str, Any]:
+        """Get last N lines of run logs."""
+        return self._client.get(f"/runs/{run_id}/logs", params={"tail": tail})
+
+    def logs_follow(self, run_id: int, tail: int = 200):
+        """Stream run logs via SSE. Yields log lines as they arrive."""
+        import httpx as _httpx
+
+        url = f"{self._client.base_url}/runs/{run_id}/logs"
+        params = {"tail": tail, "follow": 1}
+        headers = self._client._build_headers()
+
+        with _httpx.Client(timeout=None) as http:
+            with http.stream("GET", url, params=params, headers=headers) as resp:
+                if resp.status_code >= 400:
+                    raise Exception(f"Error {resp.status_code}: {resp.text}")
+                for line in resp.iter_lines():
+                    if not line or not line.startswith("data: "):
+                        continue
+                    import json as _json
+                    try:
+                        payload = _json.loads(line[6:])
+                    except Exception:
+                        continue
+                    if payload.get("done"):
+                        return
+                    if "line" in payload:
+                        yield payload["line"]
+                    if "error" in payload:
+                        yield f"[error] {payload['error']}"
+                        return
+
     def metrics(
         self,
         run_id: int,

@@ -29,6 +29,12 @@ class GpuCatalogResource:
             params["min_vram"] = min_vram
         return self._client.get("/gpu-catalog", params=params)
 
+    def pricing(self, tier: str | None = None) -> list[dict[str, Any]]:
+        params: dict[str, Any] = {}
+        if tier is not None:
+            params["tier"] = tier
+        return self._client.get("/gpu-catalog/pricing", params=params)
+
     def stats(self) -> dict[str, Any]:
         return self._client.get("/gpu-catalog/stats")
 

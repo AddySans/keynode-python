@@ -12,6 +12,10 @@ from .resources.backups import BackupsResource
 from .resources.gpu_catalog import GpuCatalogResource
 from .resources.api_keys import ApiKeysResource
 from .resources.me import MeResource
+from .resources.images import ImagesResource
+from .resources.inference import InferenceResource
+from .resources.models import ModelsResource
+from .resources.billing import BillingResource
 
 class KeyNodeClient:
     def __init__(
@@ -39,6 +43,10 @@ class KeyNodeClient:
         self.gpu = GpuCatalogResource(self)
         self.api_keys = ApiKeysResource(self)
         self.me = MeResource(self)
+        self.images = ImagesResource(self)
+        self.inference = InferenceResource(self)
+        self.models = ModelsResource(self)
+        self.billing = BillingResource(self)
 
     @classmethod
     def from_env(cls) -> "KeyNodeClient":
@@ -81,6 +89,10 @@ class KeyNodeClient:
 
     def post(self, path: str, json_body: dict[str, Any] | None = None) -> Any:
         resp = self._client.post(path, json=json_body)
+        return self._handle_response(resp)
+
+    def patch(self, path: str, json_body: dict[str, Any] | None = None) -> Any:
+        resp = self._client.patch(path, json=json_body)
         return self._handle_response(resp)
 
     def delete(self, path: str) -> Any:
